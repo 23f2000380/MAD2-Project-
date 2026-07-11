@@ -22,8 +22,8 @@ backend/database/
 backend/reports/
 frontend/public/exports/
 
-# Frontend build output
-frontend/dist/
+# Frontend build output — tracked intentionally so Flask can serve it on clone
+# frontend/dist/
 
 # Node modules
 frontend/node_modules/
