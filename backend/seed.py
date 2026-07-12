@@ -17,10 +17,10 @@ def seed_data():
             is_active=True,
             is_blacklisted=False
         )
+        admin.set_password('pass123')
         db.session.add(admin)
-    admin.set_password('pass123')
-    db.session.commit()
-    print("Autoseeded admin user: admin@tma.com / pass123")
+        db.session.commit()
+        print("Autoseeded admin user: admin@tma.com / pass123")
         
     # Sample Staff User
     staff = User.query.filter_by(email='staff@tma.com').first()
@@ -45,9 +45,9 @@ def seed_data():
             status='Active'
         )
         db.session.add(profile)
-    staff.set_password('pass123')
-    db.session.commit()
-    print("Autoseeded staff user: staff@tma.com / pass123")
+        staff.set_password('pass123')
+        db.session.commit()
+        print("Autoseeded staff user: staff@tma.com / pass123")
         
     # Sample Trekker User
     trekker = User.query.filter_by(email='trekker@tma.com').first()
@@ -60,10 +60,10 @@ def seed_data():
             is_active=True,
             is_blacklisted=False
         )
+        trekker.set_password('pass123')
         db.session.add(trekker)
-    trekker.set_password('pass123')
-    db.session.commit()
-    print("Autoseeded trekker user: trekker@tma.com / pass123")
+        db.session.commit()
+        print("Autoseeded trekker user: trekker@tma.com / pass123")
         
     # Sample Trek
     if Trek.query.count() == 0 and staff:
@@ -75,8 +75,8 @@ def seed_data():
             duration_days=7,
             total_slots=15,
             available_slots=15,
-            start_date=datetime(2026, 7, 10),
-            end_date=datetime(2026, 7, 17),
+            start_date=datetime(2026, 8, 10),
+            end_date=datetime(2026, 8, 17),
             status='Open',
             assigned_staff_id=staff.id
         )
