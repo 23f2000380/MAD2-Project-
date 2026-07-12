@@ -65,19 +65,18 @@ def create_app(config_class=Config):
     @app.route('/<path:path>')
     def serve_frontend(path):
         import os
-        from flask import send_from_directory, render_template, request
+        from flask import send_from_directory
         if path.startswith('api/'):
             return jsonify({'error': 'Endpoint not found'}), 404
         if path != "" and os.path.exists(os.path.join(app.static_folder, path)):
             return send_from_directory(app.static_folder, path)
         else:
-            config_api_url = app.config.get('VUE_APP_API_URL') or f"{request.scheme}://{request.host}"
-            return render_template(
-                'index.html',
-                api_url=config_api_url,
-                site_title="TMA V2 — Trekking Management Application",
-                site_description="Trekking Management Application - Manage, discover, and book trekking adventures."
-            )
+            index_path = os.path.join(app.static_folder, 'index.html')
+            if not os.path.exists(index_path):
+                return jsonify({
+                    'error': 'Frontend not built. Run: cd frontend && npm install && npm run build'
+                }), 503
+            return send_from_directory(app.static_folder, 'index.html')
 
     # Seed Database on start
     with app.app_context():

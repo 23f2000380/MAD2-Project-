@@ -230,6 +230,15 @@ def mark_notification_read(id):
 @role_required('TREKKER')
 def trigger_export_history():
     from tasks.celery_worker import export_user_csv_task
+    from flask import current_app
     user_id = int(get_jwt_identity())
-    task = export_user_csv_task.delay(user_id)
-    return jsonify({'message': 'Export task queued', 'task_id': task.id}), 202
+    try:
+        use_redis = current_app.config.get('REDIS_AVAILABLE', False)
+        if use_redis:
+            task = export_user_csv_task.delay(user_id)
+            return jsonify({'message': 'Export task queued. You will be notified when ready.', 'task_id': task.id}), 202
+        else:
+            export_user_csv_task(user_id)
+            return jsonify({'message': 'Export complete. Check your notifications for the download link.'}), 200
+    except Exception as e:
+        return jsonify({'error': f'Export failed: {str(e)}'}), 500

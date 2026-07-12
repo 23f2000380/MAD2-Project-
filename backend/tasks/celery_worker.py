@@ -66,10 +66,10 @@ def monthly_report_task():
 
 @celery.task
 def export_user_csv_task(user_id):
-    user = User.query.get(user_id)
+    user = db.session.get(User, user_id)
     if not user:
         return "User not found"
-        
+
     bookings = Booking.query.filter_by(user_id=user_id).all()
     
     base_dir = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
@@ -84,6 +84,8 @@ def export_user_csv_task(user_id):
         writer = csv.writer(f)
         writer.writerow(['User ID', 'Trek Name', 'Location', 'Booking Status', 'Booking Date', 'Start Date', 'End Date'])
         for b in bookings:
+            if not b.trek:
+                continue
             writer.writerow([
                 user_id,
                 b.trek.trek_name,

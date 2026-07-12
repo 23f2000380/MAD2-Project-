@@ -86,7 +86,7 @@ def login():
 @jwt_required(refresh=True)
 def refresh():
     identity = get_jwt_identity()
-    user = User.query.get(int(identity))
+    user = db.session.get(User, int(identity))
     if not user or not user.is_active or user.is_blacklisted:
         return jsonify({'error': 'Unauthorized or account suspended'}), 401
 
@@ -124,7 +124,7 @@ def reset_password():
 @jwt_required()
 def get_me():
     identity = get_jwt_identity()
-    user = User.query.get(int(identity))
+    user = db.session.get(User, int(identity))
     if not user:
         return jsonify({'error': 'User not found'}), 404
     return jsonify({
