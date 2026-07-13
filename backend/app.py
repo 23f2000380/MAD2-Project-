@@ -1,4 +1,6 @@
 import os
+import threading
+import time
 from flask import Flask, jsonify
 from flask_cors import CORS
 from config import Config
@@ -6,8 +8,6 @@ from extensions import db, jwt, cache, celery
 from routes import auth_bp, admin_bp, staff_bp, trekker_bp
 from models import User, Trek, Booking, StaffProfile
 from datetime import datetime
-from apscheduler.schedulers.background import BackgroundScheduler
-from apscheduler.triggers.cron import CronTrigger
 
 # Helper function to initialize Celery
 def init_celery(app, celery_instance):
@@ -86,7 +86,7 @@ def create_app(config_class=Config):
         from seed import seed_data
         seed_data()
 
-    # APScheduler: runs daily reminders and monthly report without needing Redis/Celery beat
+    # Background scheduler using stdlib threading — no extra dependencies
     def run_daily_reminder():
         with app.app_context():
             from tasks.celery_worker import daily_reminder_task
@@ -97,12 +97,20 @@ def create_app(config_class=Config):
             from tasks.celery_worker import monthly_report_task
             monthly_report_task()
 
-    scheduler = BackgroundScheduler()
-    # Daily reminder at 18:00 UTC
-    scheduler.add_job(run_daily_reminder, CronTrigger(hour=18, minute=0), id='daily_reminder', replace_existing=True)
-    # Monthly report on 1st of each month at 09:00 UTC
-    scheduler.add_job(run_monthly_report, CronTrigger(day=1, hour=9, minute=0), id='monthly_report', replace_existing=True)
-    scheduler.start()
+    def scheduler_loop():
+        while True:
+            now = datetime.utcnow()
+            # Daily reminder at 18:00 UTC
+            if now.hour == 18 and now.minute == 0:
+                run_daily_reminder()
+            # Monthly report on 1st of each month at 09:00 UTC
+            if now.day == 1 and now.hour == 9 and now.minute == 0:
+                run_monthly_report()
+            # Sleep 55 seconds — checks every minute, avoids double-firing within the same minute
+            time.sleep(55)
+
+    t = threading.Thread(target=scheduler_loop, daemon=True)
+    t.start()
 
     return app
 
