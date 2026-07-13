@@ -33,9 +33,10 @@ def seed_data():
             is_active=True,
             is_blacklisted=False
         )
+        staff.set_password('pass123')
         db.session.add(staff)
         db.session.commit()
-        
+
         # Create Staff Profile
         profile = StaffProfile(
             user_id=staff.id,
@@ -45,7 +46,6 @@ def seed_data():
             status='Active'
         )
         db.session.add(profile)
-        staff.set_password('pass123')
         db.session.commit()
         print("Autoseeded staff user: staff@tma.com / pass123")
         
