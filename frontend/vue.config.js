@@ -1,9 +1,11 @@
-module.exports = {
+const { defineConfig } = require('@vue/cli-service')
+
+module.exports = defineConfig({
   outputDir: 'dist',
   pages: {
     index: {
       entry: 'src/main.js',
-      template: 'public/index.html',
+      template: 'public/app.html',
       filename: 'index.html'
     }
   },
@@ -16,4 +18,4 @@ module.exports = {
       }
     }
   }
-}
+})
